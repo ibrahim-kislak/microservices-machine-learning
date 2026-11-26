@@ -1,0 +1,30 @@
+---
+# =============================================================================
+# Ana Playbook — Rollerin modüler sırayla çalıştırılması
+# Çalıştırma: cd ansible && ansible-playbook site.yml
+# Tek rol:    cd ansible && ansible-playbook site.yml --tags deploy
+# =============================================================================
+
+- name: Provision and Deploy Stroke Prediction Microservices on GCP
+  hosts: stroke_ml_servers
+  become: true
+  gather_facts: false
+
+  pre_tasks:
+    - name: Wait for SSH connection on GCP VM
+      ansible.builtin.wait_for_connection:
+        delay: 5
+        timeout: 300
+      tags: [always]
+
+    - name: Gather system facts
+      ansible.builtin.setup:
+      tags: [always]
+
+  roles:
+    - role: common
+      tags: [common]
+    - role: docker
+      tags: [docker]
+    - role: app_deploy
+      tags: [deploy, app]

@@ -1,0 +1,63 @@
+---
+- name: Ensure application directory exists
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+
+- name: Synchronize local project files to GCP VM
+  ansible.posix.synchronize:
+    src: "{{ app_source_dir }}/"
+    dest: "{{ app_dir }}/"
+    delete: false
+    rsync_opts:
+      - "--exclude=.git"
+      - "--exclude=.venv"
+      - "--exclude=__pycache__"
+      - "--exclude=.pytest_cache"
+      - "--exclude=terraform"
+      - "--exclude=ansible"
+      - "--exclude=*.log"
+  become: false
+  when: deploy_method == "sync"
+
+- name: Clone or update project repository on GCP VM
+  ansible.builtin.git:
+    repo: "{{ git_repo_url }}"
+    dest: "{{ app_dir }}"
+    version: "{{ git_branch }}"
+    force: false
+  become_user: "{{ ansible_user }}"
+  when: deploy_method == "git"
+
+- name: Build and start microservices stack with Docker Compose
+  ansible.builtin.command:
+    cmd: docker compose up -d --build
+    chdir: "{{ app_dir }}"
+  register: compose_up_result
+  changed_when: "'Started' in compose_up_result.stderr or 'Created' in compose_up_result.stderr or 'Recreated' in compose_up_result.stderr"
+
+- name: Check running container status
+  ansible.builtin.command:
+    cmd: docker compose ps
+    chdir: "{{ app_dir }}"
+  register: compose_ps
+  changed_when: false
+
+- name: Display container status
+  ansible.builtin.debug:
+    var: compose_ps.stdout_lines
+
+- name: Verify observability and management endpoints are healthy
+  ansible.builtin.uri:
+    url: "{{ item.url }}"
+    status_code: "{{ item.status_code }}"
+  register: endpoint_check
+  until: endpoint_check.status == item.status_code
+  retries: 15
+  delay: 5
+  loop: "{{ healthcheck_endpoints }}"
+  loop_control:
+    label: "{{ item.name }}"

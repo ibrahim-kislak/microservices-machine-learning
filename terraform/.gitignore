@@ -1,0 +1,13 @@
+# Terraform çalışma ve state dosyaları
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.tfvars.backup
+gcp-key.json
+*-credentials.json

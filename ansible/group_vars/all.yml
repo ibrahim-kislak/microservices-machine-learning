@@ -1,0 +1,43 @@
+---
+# =============================================================================
+# Merkezi Konfigürasyon (Dependency Injection — Tüm rollere buradan enjekte edilir)
+# =============================================================================
+
+# GCP Bilgileri (boşlukları doldurun veya Terraform üzerinden otomatik aktarın)
+gcp_project_id: "YOUR_PROJECT_ID"
+
+# Uygulama Ayarları
+app_name: "stroke-prediction"
+app_dir: "/opt/stroke-prediction"
+app_source_dir: "{{ playbook_dir }}/.."
+
+# Deploy Yöntemi:
+# - "sync": Yerel proje dizinini (Models/ dahil) doğrudan VM'e senkronize eder
+# - "git":  Uzak Git reposundan çeker (aşağıdaki git_repo_url alanını doldurun)
+deploy_method: "sync"
+git_repo_url: "YOUR_GIT_REPO_URL"
+git_branch: "main"
+
+# Sistem Ayarları (common rolü)
+system_timezone: "Europe/Istanbul"
+swap_enabled: true
+swap_size_mb: 2048
+
+# Docker Ayarları (docker rolü)
+docker_log_max_size: "20m"
+docker_log_max_file: "3"
+
+# Deploy Sonrası Sağlık Kontrolleri (app_deploy rolü)
+healthcheck_endpoints:
+  - name: "Prometheus"
+    url: "http://127.0.0.1:9090/-/healthy"
+    status_code: 200
+  - name: "Grafana"
+    url: "http://127.0.0.1:3000/api/health"
+    status_code: 200
+  - name: "Jaeger UI"
+    url: "http://127.0.0.1:16686/"
+    status_code: 200
+  - name: "RabbitMQ Management"
+    url: "http://127.0.0.1:15672/"
+    status_code: 200

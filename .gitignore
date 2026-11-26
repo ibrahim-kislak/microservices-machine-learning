@@ -4,3 +4,29 @@ __pycache__/
 .env
 .venv/
 venv/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# GCP Credentials & Keys
+gcp-key.json
+*-credentials.json
+*service-account*.json
+*.pem
+
+# Ansible
+*.retry
+.vault_pass*
+ansible/inventory/hosts.ini

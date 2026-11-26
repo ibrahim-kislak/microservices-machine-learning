@@ -1,0 +1,13 @@
+---
+system_timezone: "UTC"
+swap_enabled: true
+swap_size_mb: 2048
+common_packages:
+  - curl
+  - git
+  - rsync
+  - htop
+  - ca-certificates
+  - gnupg
+  - lsb-release
+  - python3-pip

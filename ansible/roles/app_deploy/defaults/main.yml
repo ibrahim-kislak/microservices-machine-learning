@@ -1,0 +1,7 @@
+---
+app_name: "stroke-prediction"
+app_dir: "/opt/stroke-prediction"
+deploy_method: "sync"
+git_repo_url: "YOUR_GIT_REPO_URL"
+git_branch: "main"
+healthcheck_endpoints: []
